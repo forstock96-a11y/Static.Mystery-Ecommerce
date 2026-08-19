@@ -1,20 +1,15 @@
 /* ================================================================== 
 STRUCTURE & RESPONSIBILITIES
-- payment Option select
+- payment option
+- checkout redirect
 ==================================================================== */
-
-
-
-/* ============================================================================================
-  payment Option select start
-=============================================================================================*/
-
 
 function paymentOption() {
   const items = document.querySelectorAll('.payment-item');
   const creditCardForm = document.querySelector('.payment-item-credit-card-form');
 
-  // 1️⃣ DEFAULT: open item with data-item="2" if nothing is open
+  if (!items.length || !creditCardForm) return;
+
   let hasOpen = false;
 
   items.forEach(item => {
@@ -33,23 +28,18 @@ function paymentOption() {
     });
   }
 
-  // 2️⃣ CLICK LOGIC
   items.forEach(item => {
     const btn = item.querySelector('.payment-option-btn');
     const dot = item.querySelector('.payment-check-box-dot');
 
     btn.addEventListener('click', () => {
-
-      // remove open from all dots & form
       items.forEach(i => {
         i.querySelector('.payment-check-box-dot').classList.remove('open');
       });
       creditCardForm.classList.remove('open');
 
-      // add open to clicked item
       dot.classList.add('open');
 
-      // special case: item 2 → open form
       if (item.dataset.item === '2') {
         creditCardForm.classList.add('open');
       }
@@ -57,27 +47,35 @@ function paymentOption() {
   });
 }
 
-paymentOption();
+function getOrderSummaryText() {
+  if (!window.CartAPI) return 'I have completed my order.';
 
+  const items = window.CartAPI.getItems();
+  if (!items.length) return 'I have completed my order.';
 
-/* ============================================================================================
-  payment Option select end
-=============================================================================================*/
+  const lines = items.map((item) => `${item.name} x${item.quantity} (₹${item.price})`).join(', ');
+  const total = `Total: ₹${window.CartAPI.getSubtotal().toFixed(2)}`;
 
-
-
+  return `Hi, I have completed my order: ${lines}. ${total}`;
+}
 
 function subMitPopUp() {
   const btn = document.querySelector('.payment-submit-btn');
   const closeBtn = document.querySelector('.thank-you-ok-btn');
+  const popup = document.querySelector('.payment-thank-you-popup');
+
+  if (!btn || !closeBtn || !popup) return;
 
   btn.addEventListener('click', () => {
-    document.querySelector('.payment-thank-you-popup').classList.add('open');
+    popup.classList.add('open');
   });
 
   closeBtn.addEventListener('click', () => {
-    document.querySelector('.payment-thank-you-popup').classList.remove('open');
+    popup.classList.remove('open');
+    const message = encodeURIComponent(getOrderSummaryText());
+    window.location.href = `https://instagram.com/direct/inbox/?text=${message}`;
   });
 }
 
+paymentOption();
 subMitPopUp();
